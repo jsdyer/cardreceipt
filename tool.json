@@ -1,16 +1,16 @@
 {
-  "id": "coolcode-tool-template",
-  "title": "CoolCode Tool Starter",
-  "description": "A browser-only example that trims lines and removes exact duplicates.",
-  "category": "security",
-  "tags": ["text", "lines", "duplicates"],
-  "icon": "scan-search",
-  "url": "/coolcode-tool-template/",
-  "source": "https://github.com/jsdyer/coolcode-tool-template",
+  "id": "cardreceipt",
+  "title": "Card Receipt",
+  "description": "Compare two credit cards in Canadian dollars after rewards, annual fees, welcome bonuses and interest.",
+  "category": "money",
+  "tags": ["Canada", "credit card", "cash back", "points", "annual fee", "interest", "rewards calculator", "category caps", "welcome bonus", "comparison"],
+  "icon": "receipt-text",
+  "url": "/cardreceipt/",
+  "source": "https://github.com/jsdyer/cardreceipt",
   "hosting": "project",
   "access": "browser",
   "data_info": {
     "mode": "local",
-    "detail": "The browser reads the text you paste and compares its lines."
+    "detail": "Your browser compares your spending and card terms using editable fictional examples."
   }
 }

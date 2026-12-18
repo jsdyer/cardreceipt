@@ -1,40 +1,264 @@
-import { cleanLines } from './model.mjs';
-const input = document.querySelector('#input');
-const output = document.querySelector('#output');
-const status = document.querySelector('#status');
-const copy = document.querySelector('#copy');
-function update() {
-  const result = cleanLines(input.value);
-  output.value = result.text;
-  status.textContent = result.count
-    ? `${result.count} unique ${result.count === 1 ? 'line' : 'lines'}. ${result.removed} ${result.removed === 1 ? 'duplicate' : 'duplicates'} removed.`
-    : 'Paste one item per line or restore the example.';
-  copy.disabled = result.count === 0;
+import { cards, categories, spending } from './config.mjs';
+import { calculate, comparison, money, parse } from './model.mjs';
+
+const byId = id => document.getElementById(id);
+const form = byId('calculator');
+const keys = ['a', 'b'];
+const cardName = id => 'Card ' + id.toUpperCase();
+const fields = [];
+let period = 'first';
+
+function el(tag, className = '', text = '') {
+  const element = document.createElement(tag);
+  element.className = className;
+  element.textContent = text;
+  return element;
 }
-input.addEventListener('input', update);
-document.querySelector('#sample').addEventListener('click', () => {
-  input.value = input.defaultValue;
-  update();
-});
-document.querySelector('#clear').addEventListener('click', () => {
-  input.value = '';
-  update();
-  input.focus();
-});
-if (navigator.clipboard && window.isSecureContext) {
-  copy.hidden = false;
-  copy.disabled = true;
-  copy.addEventListener('click', async () => {
-    try {
-      await navigator.clipboard.writeText(output.value);
-      status.textContent = 'Result copied.';
-    } catch {
-      output.focus();
-      output.select();
-      status.textContent = 'Copy was unavailable. The result is selected so you can copy it manually.';
+
+// Return the actual control so we can label, validate and reset each field.
+function amount(parent, id, label, value, {
+  unit = 'dollars', prefix = '$', optional = false, hint = '', card = '', condensed = false
+} = {}) {
+  const row = el('div', condensed ? 'cell' : 'field');
+  const title = el('label', condensed ? 'visually-hidden' : '', label);
+  title.htmlFor = id;
+  const wrap = el('span', 'box');
+  if (prefix) wrap.append(el('span', 'prefix', prefix));
+  const input = el('input');
+  input.id = id;
+  input.inputMode = unit === 'months' ? 'numeric' : 'decimal';
+  input.defaultValue = value ?? '';
+  input.placeholder = hint;
+  input.required = !optional;
+  if (card) input.setAttribute('aria-label', cardName(card) + ' ' + label);
+  const message = el('span', 'error');
+  message.id = id + '-error';
+  input.setAttribute('aria-describedby', message.id);
+  fields.push({ input, unit, optional, message });
+  wrap.append(input);
+  row.append(title, wrap, message);
+  parent.append(row);
+  return input;
+}
+
+for (const group of categories) {
+  amount(byId('purchases'), group.id, group.label, group.monthly);
+}
+amount(byId('purchases'), 'other', 'Other purchases', spending.other);
+amount(byId('carried'), 'balance', 'Average balance', spending.balance);
+amount(byId('carried'), 'months', 'Months per year', spending.months, { prefix: '', unit: 'months' });
+
+function setupCard(id) {
+  const card = cards[id];
+  const paper = byId('receipt-template').content.firstElementChild.cloneNode(true);
+  paper.id = 'paper-' + id;
+  paper.classList.add(id);
+  paper.querySelector('.badge').textContent = id.toUpperCase();
+  paper.querySelector('.net').id = 'net-' + id;
+  const edit = paper.querySelector('.edit');
+  edit.href = '#editor-' + id;
+  edit.setAttribute('aria-label', 'Edit terms for ' + cardName(id));
+  byId('receipts').append(paper);
+
+  const editor = el('section', 'panel editor ' + id);
+  editor.id = 'editor-' + id;
+  editor.tabIndex = -1;
+  const heading = el('h3', 'line', cardName(id));
+  const kind = el('select');
+  kind.id = 'kind-' + id;
+  kind.setAttribute('aria-label', cardName(id) + ' rewards type');
+  kind.append(new Option('Cash back', 'cash', card.kind === 'cash'),
+    new Option('Points', 'points', card.kind === 'points'));
+  kind.value = card.kind;
+  heading.append(kind);
+  editor.append(heading);
+  const add = (key, label, options = {}) =>
+    amount(editor, key + '-' + id, label, card[key], { card: id, ...options });
+  add('fee', 'Annual fee');
+  const waive = el('input');
+  waive.id = 'waive-' + id;
+  waive.type = 'checkbox';
+  waive.defaultChecked = card.waive;
+  waive.setAttribute('aria-label', cardName(id) + ' first year free of annual fee');
+  const waiver = el('label', 'waiver');
+  waiver.append(waive, 'Waive the first year’s fee');
+  editor.append(waiver);
+  add('apr', 'Purchase APR (%)', { prefix: '', unit: 'apr' });
+  const point = add('pointValue', 'Cents per point (¢)', { prefix: '', unit: 'pointValue' });
+  const base = add('base', 'Base rate', { prefix: '', unit: 'rate' });
+  const table = el('div', 'rates');
+  const column = el('span');
+  table.append(el('span', '', 'Category'), column, el('span', '', 'Yearly cap ($)'));
+  for (const { id: group, label } of categories) {
+    table.append(el('span', '', label));
+    const shared = { card: id, condensed: true, optional: true, prefix: '' };
+    amount(table, 'rate-' + group + '-' + id, label + ' rate', card.rates[group],
+      { ...shared, unit: 'rate', hint: 'Base' });
+    amount(table, 'cap-' + group + '-' + id, label + ' spending cap', card.caps[group],
+      { ...shared, hint: 'No cap' });
+  }
+  editor.append(table);
+  const syncKind = () => {
+    const isPoints = kind.value === 'points';
+    point.disabled = point.closest('.field').hidden = !isPoints;
+    const units = isPoints ? 'pts/$' : '%';
+    const text = 'Base rate (' + units + ')';
+    editor.querySelector('label[for="' + base.id + '"]').textContent = text;
+    base.setAttribute('aria-label', cardName(id) + ' ' + text);
+    column.textContent = 'Rate (' + units + ')';
+    for (const { id: group, label } of categories) {
+      table.querySelector('#rate-' + group + '-' + id).setAttribute(
+        'aria-label', cardName(id) + ' ' + label + ' rate in ' + units);
     }
-  });
+  };
+  kind.addEventListener('input', syncKind);
+  syncKind();
+  editor.append(el('h4', '', 'First-year bonus'));
+  add('bonus', 'Bonus value in CAD');
+  add('threshold', 'Minimum spend');
+  add('window', 'Qualifying months', { unit: 'months', prefix: '' });
+  const preview = el('p', 'preview');
+  preview.id = 'preview-' + id;
+  editor.append(preview);
+  byId('editors').append(editor);
+  const audit = el('section', 'audit');
+  audit.id = 'audit-' + id;
+  byId('audit-cards').append(audit);
+  return syncKind;
 }
-if (input.value) update();
-// Namespace future preference storage as coolcode:<tool-id>:<key>.
-// Do not persist pasted text or uploads by default.
+
+const syncKinds = keys.map(setupCard);
+
+function readAll() {
+  const values = {};
+  let error;
+  for (const { input, unit, optional, message } of fields) {
+    message.textContent = '';
+    input.removeAttribute('aria-invalid');
+    if (input.disabled) continue;
+    try {
+      values[input.id] = parse(input.value, unit, optional);
+    } catch (e) {
+      error ??= input;
+      message.textContent = e.message;
+      input.setAttribute('aria-invalid', 'true');
+    }
+  }
+  return { values, error };
+}
+
+function readCard(id, values) {
+  const read = key => values[key + '-' + id];
+  const byCategory = key => Object.fromEntries(categories.map(({ id }) => [id, read(key + '-' + id)]));
+  return {
+    kind: byId('kind-' + id).value, base: read('base'), pointValue: read('pointValue'),
+    rates: byCategory('rate'), caps: byCategory('cap'),
+    fee: read('fee'), waive: byId('waive-' + id).checked, apr: read('apr'),
+    bonus: read('bonus'), threshold: read('threshold'), window: read('window')
+  };
+}
+
+function renderAudit(id, card, result, values) {
+  const audit = byId('audit-' + id);
+  const units = card.kind === 'cash' ? '%' : ' pts/$';
+  const conversion = card.kind === 'points' ? ' at ' + card.pointValue + '¢ per point' : '';
+  audit.replaceChildren(el('h3', '', cardName(id) + ' · Base ' + card.base + units + conversion));
+  for (const row of result.rows) {
+    const line = el('div', 'line');
+    line.append(el('strong', '', row.label), el('strong', '', money(row.reward)));
+    let explanation = money(row.spend - row.excess) + ' at ' + (row.custom ?? card.base) + units;
+    if (row.excess) explanation += ' + ' + money(row.excess) + ' at base';
+    else if (row.limit !== null) explanation += ' · ' + money(row.limit * 100) + ' cap';
+    audit.append(line, el('div', 'small', explanation));
+  }
+  const note = 'Purchase APR ' + card.apr + '% on ' + money(values.balance * 100) +
+    ' for ' + values.months + ' mo. Annual fee ' + money(result.fee) +
+    (card.waive ? ' waived in year one.' : '.');
+  audit.append(el('p', 'small', note));
+  if (result.offered) {
+    audit.append(el('p', 'small', 'Welcome bonus ' + money(result.offered) + ' if spending reaches ' +
+      money(result.threshold) + ' in ' + card.window + ' mo. Projected ' + money(result.qualifying) + '.'));
+  }
+}
+
+function renderPaper(id, card, result) {
+  const paper = byId('paper-' + id);
+  const set = (name, value) => { paper.querySelector('.' + name).textContent = value; };
+  const first = period === 'first';
+  set('kind', card.kind === 'points' ? 'Points' : 'Cash back');
+  set('period', cardName(id) + ' / ' + (first ? 'Year one' : 'Ongoing') + ' / CAD');
+  set('rewards', money(result.rewards));
+  set('bonus', money(first ? result.bonus : 0));
+  set('fee', money(first && card.waive ? 0 : -result.fee || 0));
+  set('interest', money(-result.interest || 0));
+  set('net', money(result[period]));
+  set('yield', result.annual ? (100 * result[period] / result.annual).toFixed(2) + '% of spending' : 'No purchases');
+  let reason = 'Base ' + card.base + (card.kind === 'cash' ? '% cash back.' : ' pts/$ at ' + card.pointValue + '¢ per point.');
+  if (first && result.offered) {
+    reason = (result.bonus ? 'Bonus earned. ' : 'Bonus missed. ') + money(result.qualifying) +
+      ' in ' + card.window + ' mo. Minimum ' + money(result.threshold) + '.';
+  } else if (!first && (result.offered || card.waive)) {
+    reason = 'First-year offers have ended.';
+  }
+  if (first && card.waive) reason += ' Fee waived.';
+  if (result.interest) reason += ' APR ' + card.apr + '%.';
+  set('reason', reason);
+  byId('preview-' + id).textContent = 'First year ' + money(result.first) + ' · Ongoing ' + money(result.ongoing);
+}
+
+function update() {
+  const { values, error } = readAll();
+  byId('fix').hidden = !error;
+  byId('warning').hidden = true;
+  byId('print-spending').textContent = '';
+  byId('receipts').hidden = byId('audit').hidden = byId('print').disabled = !!error;
+  if (error) {
+    byId('monthly').textContent = byId('annual').textContent = '—';
+    for (const id of keys) byId('preview-' + id).textContent = '';
+    byId('gap').textContent = 'Check the highlighted amount.';
+    byId('alternate').textContent = error.getAttribute('aria-label') ?? error.labels[0].textContent;
+    return;
+  }
+  const [a, b] = keys.map(id => {
+    const card = readCard(id, values);
+    const result = calculate(values, card);
+    renderPaper(id, card, result);
+    renderAudit(id, card, result, values);
+    return result;
+  });
+  byId('monthly').textContent = money(a.annual / 12);
+  byId('annual').textContent = money(a.annual);
+  byId('gap').textContent = comparison(a[period], b[period]);
+  byId('warning').hidden = Math.max(a[period], b[period]) >= 0;
+  byId('print-spending').textContent = 'Purchases of ' + money(a.annual / 12) +
+    ' per month × 12 = ' + money(a.annual) + ' per year. Interest uses a simple monthly estimate.';
+  const alt = period === 'first' ? 'ongoing' : 'first';
+  byId('alternate').textContent = (alt === 'ongoing' ? 'In later years, ' : 'In year one, ') +
+    comparison(a[alt], b[alt]).replace(/^Both/, 'both');
+}
+
+function selectPeriod(id) {
+  period = id;
+  for (const mode of ['first', 'ongoing']) byId(mode).setAttribute('aria-pressed', String(mode === id));
+  update();
+}
+
+for (const mode of ['first', 'ongoing']) byId(mode).addEventListener('click', () => selectPeriod(mode));
+byId('fix').addEventListener('click', () => form.querySelector('[aria-invalid]')?.focus());
+byId('reset').addEventListener('click', () => {
+  form.reset();
+  for (const sync of syncKinds) sync();
+  byId('audit').open = false;
+  selectPeriod('first');
+});
+byId('print').addEventListener('click', () => window.print());
+let wasOpen;
+window.addEventListener('beforeprint', () => {
+  wasOpen = byId('audit').open;
+  byId('audit').open = true;
+});
+window.addEventListener('afterprint', () => { byId('audit').open = wasOpen; });
+form.addEventListener('input', update);
+form.addEventListener('submit', event => event.preventDefault());
+update();
+form.hidden = byId('actions').hidden = false;

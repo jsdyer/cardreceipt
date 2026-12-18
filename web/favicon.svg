@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <g id="receipt" fill="#0c282c" stroke="#0c282c" stroke-linejoin="round" stroke-width="3">
+    <g transform="rotate(-16 29 30)">
+      <rect width="47" height="32" x="4" y="10" rx="6" fill="#a0f7ca"/>
+      <path stroke-width="6" d="M4 21h46"/>
+    </g>
+    <path fill="#ffcc79" d="M25 15h33v43l-6-4-5 4-6-4-6 4-5-4-5 4z"/>
+    <path d="M32 25h19M32 32h9M32 44h19" stroke-linecap="round"/>
+  </g>
+</svg>

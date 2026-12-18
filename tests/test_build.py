@@ -89,6 +89,7 @@ class BuildTests(unittest.TestCase):
             build(self.root)
 
     def test_navigation_on_nested_pages_is_independent_of_counting(self):
+        self.edit(id="coolcode-tool-template", url="/coolcode-tool-template/", source="https://github.com/jsdyer/coolcode-tool-template")
         folder = self.root / "web" / "records"
         folder.mkdir()
         for name, markup in {
@@ -112,6 +113,24 @@ class BuildTests(unittest.TestCase):
             self.assertNotIn("tool-metrics.js", text)
         self.assertIn('referrerpolicy="no-referrer"', (out / "index.html").read_text())
         self.assertNotIn("tool-finder.js", (out.parent / "index.html").read_text())
+
+    def test_card_receipt_has_finance_metadata_and_static_guidance(self):
+        build(self.root)
+        out = self.root / "dist"
+        self.assertEqual(list(out.rglob("*.html")), [out / "index.html"])
+        for asset in ["config.mjs", "app.mjs", "model.mjs", "favicon.svg", "style.css"]:
+            self.assertTrue((out / asset).is_file())
+        page = (out / "index.html").read_text()
+        data = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', page).group(1))
+        app, = data["@graph"]
+        self.assertEqual(app["applicationCategory"], "FinanceApplication")
+        self.assertEqual(app["url"], "https://coolcode.ca/cardreceipt/")
+        self.assertEqual(app["offers"]["priceCurrency"], "CAD")
+        self.assertIn('rel="canonical" href="https://coolcode.ca/cardreceipt/"', page)
+        self.assertIn("itools-ioutils.fcac-acfc.gc.ca/ccct-occc/searchfilter-eng.aspx", page)
+        self.assertIn("choose-credit-card.html", page)
+        self.assertIn("use-credit-responsibly.html", page)
+        self.assertIn("Simple interest", page)
 
     def test_url_matches_tool_id(self):
         self.edit(url="/different/")

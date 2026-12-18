@@ -1,21 +1,98 @@
-import test from 'node:test';
+import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { cleanLines } from '../web/model.mjs';
-test('trims, removes blanks and preserves first-seen order', () => {
-  assert.deepEqual(cleanLines('  Halifax\nLangley\nHalifax\n\nVancouver  '), {
-    text: 'Halifax\nLangley\nVancouver', count: 3, removed: 1,
-  });
+import { cards, categories, spending } from '../web/config.mjs';
+import { calculate, comparison, money, parse } from '../web/model.mjs';
+
+const example = { ...spending, ...Object.fromEntries(categories.map(g => [g.id, g.monthly])) };
+const empty = { ...spending, other: 0, ...Object.fromEntries(categories.map(g => [g.id, 0])) };
+const { a, b } = cards;
+
+test('the annual fee reverses the headline after the introductory bonus expires', () => {
+  const cash = calculate(example, a);
+  const points = calculate(example, b);
+  assert.equal(cash.annual, 1800000);
+  assert.equal(cash.rewards, 27000);
+  assert.equal(points.rewards, 31600);
+  assert.equal(points.rows.find(r => r.id === 'groceries').excess, 100000);
+  assert.equal(points.rows.find(r => r.id === 'groceries').reward, 16000);
+  assert.equal(points.bonus, 15000);
+  assert.equal(points.first, 36700);
+  assert.equal(points.ongoing, 21700);
+  assert.equal(comparison(cash.first, points.first), 'Card B comes out $97.00 ahead.');
+  assert.equal(comparison(cash.ongoing, points.ongoing), 'Card A comes out $53.00 ahead.');
 });
-test('supports Windows and old Mac line endings', () => {
-  assert.equal(cleanLines('a\r\nb\ra').text, 'a\nb');
+
+test('interest uses average balance, purchase APR and months, independently of purchases', () => {
+  const full = { ...example, balance: 1000 };
+  assert.equal(calculate(full, a).ongoing, 7000);
+  assert.equal(calculate(full, b).ongoing, 9700);
+  const partial = calculate({ ...empty, balance: 505, months: 3 }, { ...a, apr: 19.99 });
+  assert.equal(partial.interest, 2524);
+  assert.equal(money(partial.first), '-$25.24');
+  assert.equal(calculate({ ...full, months: 1 }, a).interest, 1667);
+  assert.equal(calculate({ ...full, months: 1 }, { ...a, apr: 0 }).interest, 0);
 });
-test('empty text and whitespace produce an empty result', () => {
-  assert.deepEqual(cleanLines(' \n\t'), { text: '', count: 0, removed: 0 });
+
+test('zero custom rates, zero caps and unlimited caps mean different things', () => {
+  const spend = { ...empty, groceries: 100, dining: 100, other: 100 };
+  const card = { ...b, rates: { groceries: 3, dining: 0 } };
+  const unlimited = calculate(spend, { ...card, caps: { groceries: '' } });
+  assert.equal(unlimited.rewards, 4800);
+  const capped = calculate(spend, { ...card, caps: { groceries: 0 } });
+  assert.equal(capped.rewards, 2400);
+  const partial = calculate(spend, { ...card, caps: { groceries: 500, dining: 500 } });
+  assert.equal(partial.rewards, 4100);
 });
-test('preserves case and Unicode', () => {
-  assert.equal(cleanLines('Québec\nquébec\n東京\nQuébec').text, 'Québec\nquébec\n東京');
+
+test('each category rounds half up after both portions, with fractional cents per point', () => {
+  const spend = { ...empty, groceries: 1 };
+  assert.equal(calculate(spend, { ...b, caps: { groceries: 1 }, pointValue: .5 }).rewards, 7);
+  // $0.50 at 3% and $11.50 at 1% sum to exactly $0.13 instead of $0.02 + $0.12.
+  assert.equal(calculate(spend, { ...b, caps: { groceries: .5 } }).rewards, 13);
+  assert.equal(calculate(spend, { ...b, caps: { groceries: .25 } }).rewards, 13);
+  assert.equal(calculate(spend, { ...b, pointValue: 0 }).rewards, 0);
+  assert.equal(calculate(spend, { ...a, pointValue: 0 }).rewards, 18);
 });
-test('treats markup as ordinary text', () => {
-  assert.equal(cleanLines('<script>alert(1)</script>\n<script>alert(1)</script>').text, '<script>alert(1)</script>');
+
+test('bonus threshold is inclusive and fee waiver applies only in year one', () => {
+  const spend = { ...empty, other: 1000 };
+  const qualifies = calculate(spend, { ...b, waive: true });
+  const misses = calculate(spend, { ...b, waive: true, threshold: '3000.01' });
+  assert.equal(qualifies.first, 27000);
+  assert.equal(misses.first, 12000);
+  assert.equal(qualifies.ongoing, misses.ongoing);
+  assert.equal(qualifies.ongoing, 2100);
+  assert.equal(calculate(empty, b).first, -9900);
+  assert.equal(calculate(empty, { ...b, threshold: 0 }).bonus, 15000);
 });
-test('rejects non-text input', () => { assert.throws(() => cleanLines(null), TypeError); });
+
+test('a new category earns the base unless the card specifies its own rate', () => {
+  const groups = [...categories, { id: 'pharmacy', label: 'Pharmacy', monthly: 100 }];
+  const spend = { ...empty, pharmacy: 100 };
+  assert.equal(calculate(spend, a, groups).rewards, 1800);
+  const card = { ...a, rates: { pharmacy: 5 }, caps: { pharmacy: 200 } };
+  const result = calculate(spend, card, groups);
+  assert.equal(result.rewards, 2500);
+  assert.equal(result.rows.length, groups.length + 1);
+});
+
+test('equal and negative net values are explicit', () => {
+  assert.match(comparison(0, 0), /same net value/);
+  assert.equal(comparison(-100, -200), 'Card A costs $1.00 less.');
+  assert.equal(comparison(-200, -100), 'Card B costs $1.00 less.');
+});
+
+test('invalid entries are rejected instead of silently reducing earnings', () => {
+  for (const value of ['', ' ', -1, '0x10', '1,000', '12.345', 'Infinity', NaN, 1_000_001]) {
+    assert.throws(() => parse(value, 'dollars'), RangeError);
+  }
+  assert.equal(parse('  .25 ', 'rate'), .25);
+  assert.equal(parse('', 'rate', true), null);
+  assert.equal(parse(0, 'rate', true), 0);
+  assert.throws(() => calculate(example, { ...a, kind: 'miles' }), RangeError);
+  assert.throws(() => calculate(example, { ...a, apr: 101 }), RangeError);
+  for (const months of [0, 1.5, 13]) {
+    assert.throws(() => calculate({ ...example, months }, a), RangeError);
+    assert.throws(() => calculate(example, { ...b, window: months }), RangeError);
+  }
+});
