@@ -49,6 +49,18 @@ def check_page(browser, url, screenshots):
     receipt = page.pdf(format="Letter")
     assert len(re.findall(rb"/Type\s*/Page\b", receipt)) == 1
     assert not field("#audit").evaluate("el => el.open")
+    field("#over-time").click()
+    check_totals("$810.00", "$801.00")
+    assert "Card A comes out $9.00 ahead" in field("#gap").inner_text()
+    field("#horizons button").nth(1).click()
+    check_totals("$540.00", "$584.00")
+    assert field("#paper-b .fee").inner_text() == "-$198.00"
+    assert field("#paper-b .bonus").inner_text() == "$150.00"
+    assert not field("#annual-note").is_visible()  # breakdown closed
+    assert len(re.findall(rb"/Type\s*/Page\b", page.pdf(format="Letter"))) == 1
+    field("#audit summary").click()
+    assert field("#annual-note").is_visible()
+    field("#audit summary").click()
     field("#ongoing").click()
     check_totals("$270.00", "$217.00")
     field("#balance").fill("1000")

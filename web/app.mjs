@@ -1,12 +1,14 @@
 import { cards, categories, spending } from './config.mjs';
-import { calculate, comparison, money, parse } from './model.mjs';
+import { calculate, comparison, cumulative, maxYears, money, parse } from './model.mjs';
 
 const byId = id => document.getElementById(id);
 const form = byId('calculator');
 const keys = ['a', 'b'];
 const cardName = id => 'Card ' + id.toUpperCase();
 const fields = [];
+const modes = ['first', 'ongoing', 'over-time'];
 let period = 'first';
+let years = 3;
 
 function el(tag, className = '', text = '') {
   const element = document.createElement(tag);
@@ -184,15 +186,26 @@ function renderAudit(id, card, result, values) {
 function renderPaper(id, card, result) {
   const paper = byId('paper-' + id);
   const set = (name, value) => { paper.querySelector('.' + name).textContent = value; };
-  const first = period === 'first';
+  const multi = period === 'over-time';
+  const first = period !== 'ongoing';
+  const view = multi ? cumulative(result, years) : {
+    rewards: result.rewards,
+    bonus: first ? result.bonus : 0,
+    fee: first && card.waive ? 0 : result.fee,
+    interest: result.interest,
+    net: result[period],
+    purchases: result.annual
+  };
+  const when = multi ? years + '-year total' : first ? 'Year one' : 'Ongoing';
   set('kind', card.kind === 'points' ? 'Points' : 'Cash back');
-  set('period', cardName(id) + ' / ' + (first ? 'Year one' : 'Ongoing') + ' / CAD');
-  set('rewards', money(result.rewards));
-  set('bonus', money(first ? result.bonus : 0));
-  set('fee', money(first && card.waive ? 0 : -result.fee || 0));
-  set('interest', money(-result.interest || 0));
-  set('net', money(result[period]));
-  set('yield', result.annual ? (100 * result[period] / result.annual).toFixed(2) + '% of spending' : 'No purchases');
+  set('period', cardName(id) + ' / ' + when + ' / CAD');
+  set('rewards', money(view.rewards));
+  set('bonus', money(view.bonus));
+  set('fee', money(-view.fee || 0));
+  set('interest', money(-view.interest || 0));
+  set('net', money(view.net));
+  set('yield', view.purchases ? (100 * view.net / view.purchases).toFixed(2) + '% of spending' : 'No purchases');
+  paper.querySelector('.fee-label').textContent = multi && years > 1 ? 'Total fees' : 'Annual fee';
   let reason = 'Base ' + card.base + (card.kind === 'cash' ? '% cash back.' : ' pts/$ at ' + card.pointValue + '¢ per point.');
   if (first && result.offered) {
     reason = (result.bonus ? 'Bonus earned. ' : 'Bonus missed. ') + money(result.qualifying) +
@@ -200,14 +213,45 @@ function renderPaper(id, card, result) {
   } else if (!first && (result.offered || card.waive)) {
     reason = 'First-year offers have ended.';
   }
-  if (first && card.waive) reason += ' Fee waived.';
+  if (first && card.waive) reason += ' First fee waived.';
   if (result.interest) reason += ' APR ' + card.apr + '%.';
   set('reason', reason);
   byId('preview-' + id).textContent = 'First year ' + money(result.first) + ' · Ongoing ' + money(result.ongoing);
 }
 
+const horizons = Array.from({ length: maxYears }, (_, index) => {
+  const year = index + 1;
+  const button = el('button');
+  button.type = 'button';
+  button.append(el('span', '', year), el('strong'));
+  button.addEventListener('click', () => {
+    years = year;
+    update();
+  });
+  byId('horizons').append(button);
+  return button;
+});
+
+function renderTimeline(a, b) {
+  horizons.forEach((button, i) => {
+    const year = i + 1;
+    const left = cumulative(a, year).net;
+    const right = cumulative(b, year).net;
+    const leader = left === right ? '=' : left > right ? 'A' : 'B';
+    const label = 'Through year ' + year + ' · ' + comparison(left, right);
+    button.lastElementChild.textContent = leader;
+    button.dataset.leader = leader;
+    button.title = label;
+    button.setAttribute('aria-label', label);
+    button.setAttribute('aria-pressed', String(years === year));
+  });
+}
+
 function update() {
   const { values, error } = readAll();
+  const multi = period === 'over-time';
+  byId('annual-note').hidden = byId('projection').hidden = !multi || !!error;
+  byId('inspect').hidden = !!error;
   byId('fix').hidden = !error;
   byId('warning').hidden = true;
   byId('print-spending').textContent = '';
@@ -228,10 +272,17 @@ function update() {
   });
   byId('monthly').textContent = money(a.annual / 12);
   byId('annual').textContent = money(a.annual);
-  byId('gap').textContent = comparison(a[period], b[period]);
-  byId('warning').hidden = Math.max(a[period], b[period]) >= 0;
+  const left = multi ? cumulative(a, years).net : a[period];
+  const right = multi ? cumulative(b, years).net : b[period];
+  byId('gap').textContent = (multi ? years + '-year total · ' : '') + comparison(left, right);
+  byId('warning').hidden = Math.max(left, right) >= 0;
   byId('print-spending').textContent = 'Purchases of ' + money(a.annual / 12) +
     ' per month × 12 = ' + money(a.annual) + ' per year. Interest uses a simple monthly estimate.';
+  if (multi) {
+    renderTimeline(a, b);
+    byId('alternate').textContent = 'Same spending and terms each year. The bonus and fee waiver count only in year one.';
+    return;
+  }
   const alt = period === 'first' ? 'ongoing' : 'first';
   byId('alternate').textContent = (alt === 'ongoing' ? 'In later years, ' : 'In year one, ') +
     comparison(a[alt], b[alt]).replace(/^Both/, 'both');
@@ -239,16 +290,18 @@ function update() {
 
 function selectPeriod(id) {
   period = id;
-  for (const mode of ['first', 'ongoing']) byId(mode).setAttribute('aria-pressed', String(mode === id));
+  for (const mode of modes) byId(mode).setAttribute('aria-pressed', String(mode === id));
   update();
 }
 
-for (const mode of ['first', 'ongoing']) byId(mode).addEventListener('click', () => selectPeriod(mode));
+for (const mode of modes) byId(mode).addEventListener('click', () => selectPeriod(mode));
 byId('fix').addEventListener('click', () => form.querySelector('[aria-invalid]')?.focus());
 byId('reset').addEventListener('click', () => {
-  form.reset();
+  // The reset button shares its ID with the native form method.
+  HTMLFormElement.prototype.reset.call(form);
   for (const sync of syncKinds) sync();
   byId('audit').open = false;
+  years = 3;
   selectPeriod('first');
 });
 byId('print').addEventListener('click', () => window.print());

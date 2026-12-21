@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { cards, categories, spending } from '../web/config.mjs';
-import { calculate, comparison, money, parse } from '../web/model.mjs';
+import { calculate, comparison, cumulative, money, parse } from '../web/model.mjs';
 
 const example = { ...spending, ...Object.fromEntries(categories.map(g => [g.id, g.monthly])) };
 const empty = { ...spending, other: 0, ...Object.fromEntries(categories.map(g => [g.id, 0])) };
@@ -95,4 +95,25 @@ test('invalid entries are rejected instead of silently reducing earnings', () =>
     assert.throws(() => calculate({ ...example, months }, a), RangeError);
     assert.throws(() => calculate(example, { ...b, window: months }), RangeError);
   }
+});
+
+test('a one-time offer can change the cumulative leader as fees repeat', () => {
+  const cash = calculate(example, a);
+  const points = calculate(example, b);
+  assert.equal(cumulative(points, 1).net, points.first);
+  assert.equal(cumulative(points, 2).net - cumulative(cash, 2).net, 4400);
+  assert.equal(cumulative(points, 3).net - cumulative(cash, 3).net, -900);
+  assert.deepEqual(cumulative(points, 3), {
+    net: 80100, purchases: 5400000, rewards: 94800, bonus: 15000, fee: 29700, interest: 0
+  });
+  for (const years of [0, 2.5, 11]) assert.throws(() => cumulative(points, years), RangeError);
+});
+
+test('only the first fee is waived and interest repeats even without purchases', () => {
+  const points = calculate({ ...empty, balance: 1000 }, { ...b, waive: true });
+  const ten = cumulative(points, 10);
+  assert.equal(ten.fee, 9 * 9900);
+  assert.equal(ten.interest, 10 * 12000);
+  assert.equal(ten.bonus, 0);
+  assert.equal(ten.net, -ten.fee - ten.interest);
 });

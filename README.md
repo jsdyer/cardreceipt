@@ -15,7 +15,8 @@ At $1,500 a month, the example points card leads by $97 in year one. Select Ongo
 3. Enter the base rate and any category overrides. For points, enter points per dollar and a redemption value in Canadian cents per point. For example, $40 divided by 5,000 points is 0.8¢ per point. To count a welcome bonus of 10,000 such points, enter $80.
 4. Set the bonus, minimum spending and number of qualifying months. Use a bonus of zero if you are ineligible. Check the first-year waiver only if the full annual fee is waived.
 5. Enter $0 for the average balance if you pay in full. Otherwise use an average interest-bearing purchase balance and how many months you carry it. Compare **First year** with **Ongoing year**. A negative value means costs exceed rewards.
-6. Open the category breakdown to review the rates, amounts above caps, bonus threshold and estimated interest inputs. **Print / PDF** includes both receipts and the breakdown for the selected year. **Restore examples** discards your changes.
+6. Choose **Over time** and select a year from 1 through 10. The letters show the leader in cumulative net value at each year-end. For the examples, Card B leads by $44 after two years. After three years, Card A leads by $9 ($810 vs. $801). A tie shows an equal sign.
+7. Open the category breakdown to review the rates, amounts above caps, bonus threshold and estimated interest inputs. **Print / PDF** includes both receipts and the yearly breakdown for the selected comparison. **Restore examples** discards your changes.
 
 ## How the estimate works
 
@@ -26,7 +27,8 @@ Cash back is dollars spent times the percentage divided by 100. The dollar value
 - **Interest** uses the average interest-bearing balance times the purchase APR as a percentage times months carried divided by 1,200. This simple estimate is rounded once to cents and repeats each year.
 - **First year** adds the welcome bonus when monthly purchases times the qualifying months reach or exceed the minimum. All entered spending qualifies. A zero minimum always qualifies. Subtract estimated interest and the annual fee unless waived.
 - **Ongoing year** subtracts estimated interest and the annual fee from rewards. No first-year benefits carry over.
-- **Net percentage** divides the selected year's net value by annual purchases and multiplies by 100. It is omitted for zero purchases.
+- **Over time** combines one first year with the remaining ongoing years. Spending, category limits, rates, fees and the interest estimate repeat each year. The first-year waiver and welcome bonus apply once. The estimate uses cents and does not discount future amounts.
+- **Net percentage** divides net value by purchases for the same period and multiplies by 100. It is omitted for zero purchases.
 
 The $18,000 example earns $270 on Card A at 1.5%. Card B earns 3 points per dollar on the first $5,000 of groceries, 1 on the remaining $1,000, 2 on $3,600 of restaurants, fuel and transit, and 1 on $8,400 of other spending including bills. At one cent per point, that is $316. Spending $4,500 in three months clears the $3,000 threshold. Adding $150 and subtracting $99 gives $367 in year one. Later years yield $217 before interest. At a $1,000 average balance for 12 months, simple interest of $200 and $120 leaves $70 and $97 respectively in an ongoing year.
 

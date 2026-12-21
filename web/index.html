@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="{{DESCRIPTION}}">
-  <meta name="theme-color" content="#0c282c">
+  <meta name="theme-color" content="#ffd95d">
   <title>Canadian credit card rewards calculator · CoolCode</title>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./style.css">
@@ -13,23 +13,22 @@
 </head>
 <body data-tool-id="{{TOOL_ID}}">
   <a class="skip" href="#main">Skip to calculator</a>
-  <header class="wrap top"><a href="https://coolcode.ca/">← CoolCode.ca</a><a href="{{SOURCE_URL}}">Source &amp; instructions ↗</a></header>
+  <header class="wrap top"><a href="https://coolcode.ca/">← CoolCode.ca</a><a href="{{SOURCE_URL}}">Source &amp; instructions</a></header>
   <main class="wrap" id="main">
     <div class="hero">
       <div>
-        <h1><svg aria-hidden="true" viewBox="0 0 64 64"><use href="./favicon.svg#receipt"/></svg>{{TITLE}}</h1>
-        <p class="intro">{{DESCRIPTION}}</p>
+        <div class="mast">
+          <div>
+            <p class="eyebrow stamp">Two cards · CAD</p>
+            <h1>{{TITLE}}</h1>
+          </div>
+          <div class="plastic" aria-hidden="true"></div>
+        </div>
+        <p class="intro">Compare credit card rewards and welcome bonuses after fees and interest.</p>
         {{COMMITMENTS}}
       </div>
-      <div class="actions" id="actions" hidden>
-        <button type="button" id="reset">Restore examples</button>
-        <button type="button" class="primary" id="print">
-          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><path d="M5 7V2h10v5M5 14H2V7h16v7h-3M5 11h10v7H5z"/></svg>
-          Print / PDF
-        </button>
-      </div>
     </div>
-    <p class="help">Start with the two fictional cards or <a href="#terms">edit their terms</a>. Use estimated spending. Never enter card numbers or personal details.</p>
+    <p class="help"><a href="#terms">Edit the fictional cards</a> or try the examples. Never enter personal details or card numbers.</p>
     <noscript><p>Please enable JavaScript to calculate the receipts.</p></noscript>
     <form id="calculator" autocomplete="off" novalidate hidden>
       <div class="workspace">
@@ -42,12 +41,19 @@
             <h3>Carrying a balance?</h3>
             <p class="small">Use $0 if you pay in full. Otherwise enter the average balance that accrues interest.</p>
             <div id="carried"></div>
+            <a class="to-receipts" href="#results">↑ Back to comparison</a>
           </div>
         </section>
         <section id="results" aria-label="Comparison" tabindex="-1">
           <div class="modes" role="group" aria-label="Compare card year">
             <button type="button" id="first" aria-pressed="true">First year</button>
             <button type="button" id="ongoing" aria-pressed="false">Ongoing year</button>
+            <button type="button" id="over-time" aria-pressed="false" aria-controls="projection">Over time</button>
+          </div>
+          <div id="projection" hidden>
+            <p id="horizon-label">Choose a year to see both cards’ totals so far.</p>
+            <div id="horizons" role="group" aria-labelledby="horizon-label"></div>
+            <p class="small">Letters show which card leads at each year-end. An equal sign means a tie.</p>
           </div>
           <div id="verdict" role="status" aria-atomic="true">
             <h2 id="gap"></h2>
@@ -55,13 +61,24 @@
             <p id="warning" hidden>Both cards cost more than they return, even after rewards.</p>
             <p class="print-only" id="print-spending"></p>
           </div>
+          <a class="to-receipts" id="inspect" href="#receipts">See both receipts ↓</a>
           <button type="button" id="fix" hidden>Go to the first error</button>
         </section>
-        <div id="receipts" class="pair"></div>
+        <div id="receipts" class="pair" tabindex="-1"></div>
       </div>
-      <div class="fineprint" id="disclaimer">Estimates in CAD from editable examples. No live offers or recommendations.</div>
+      <div class="toolbar">
+        <div class="fineprint" id="disclaimer">Estimates in CAD from editable examples. No live offers or recommendations.</div>
+        <div class="actions" id="actions" hidden>
+          <button type="button" id="reset">Restore examples</button>
+          <button type="button" class="primary" id="print">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><path d="M5 7V2h10v5M5 14H2V7h16v7h-3M5 11h10v7H5z"/></svg>
+            Print / PDF
+          </button>
+        </div>
+      </div>
       <details id="audit" class="panel">
         <summary>See how each category earns rewards</summary>
+        <p id="annual-note" hidden>Amounts below show one year of spending. Each year has the same category limits. The welcome bonus and fee waiver apply only in year one.</p>
         <div class="pair" id="audit-cards"></div>
       </details>
       <section id="terms" aria-labelledby="terms-title">
@@ -81,7 +98,7 @@
         <dl>
           <div><dt>Rewards</dt><dd class="rewards"></dd></div>
           <div><dt>Welcome bonus</dt><dd class="bonus"></dd></div>
-          <div><dt>Annual fee</dt><dd class="fee"></dd></div>
+          <div><dt class="fee-label">Annual fee</dt><dd class="fee"></dd></div>
           <div><dt>Interest est.</dt><dd class="interest"></dd></div>
         </dl>
         <span class="eyebrow">Net value</span>
@@ -102,6 +119,7 @@
         <div>
           <h3>Bonus and fees</h3>
           <p>The first year adds the welcome bonus if spending in the specified months meets the minimum. All purchases count. Enter the bonus in dollars, even for points. Use 0 if ineligible.</p>
+          <p>Over time adds up the first year and each later year through your selected year. It repeats the spending, annual limits, fees and interest estimate. For a three-year total, add one first year and two ongoing years.</p>
           <p>Ongoing years drop the bonus and any first-year fee waiver. Net value subtracts fees and estimated interest from rewards and the applicable bonus. A negative result means costs exceed rewards.</p>
         </div>
         <div>

@@ -59,3 +59,21 @@ export function comparison(a, b) {
 
 const cad = new Intl.NumberFormat('en-CA', { style: 'currency', currency: 'CAD' });
 export const money = value => cad.format(value / 100);
+
+// A horizon uses one first year and the same ongoing terms in every later
+// year. No new spending, interest or compounding assumptions are introduced.
+export const maxYears = 10;
+export function cumulative(result, years) {
+  if (!Number.isInteger(years) || years < 1 || years > maxYears) {
+    throw new RangeError('Choose a whole number of years from 1 to ' + maxYears + '.');
+  }
+  const waiver = result.first - result.ongoing - result.bonus;
+  return {
+    rewards: result.rewards * years,
+    bonus: result.bonus,
+    fee: result.fee * years - waiver,
+    interest: result.interest * years,
+    purchases: result.annual * years,
+    net: result.first + (years - 1) * result.ongoing
+  };
+}
