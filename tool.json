@@ -1,9 +1,9 @@
 {
   "id": "cardreceipt",
   "title": "Card Receipt",
-  "description": "Compare two credit cards in Canadian dollars after rewards, annual fees, welcome bonuses and interest.",
+  "description": "Compare Canadian credit card rewards after fees, bonuses and interest. Test monthly caps and uncertain store eligibility.",
   "category": "money",
-  "tags": ["Canada", "credit card", "cash back", "points", "annual fee", "interest", "rewards calculator", "category caps", "welcome bonus", "comparison"],
+  "tags": ["Canada", "credit card", "cash back", "points", "annual fee", "interest", "rewards calculator", "category caps", "welcome bonus", "comparison", "monthly cap", "supplementary card fees", "merchant eligibility"],
   "icon": "receipt-text",
   "url": "/cardreceipt/",
   "source": "https://github.com/jsdyer/cardreceipt",

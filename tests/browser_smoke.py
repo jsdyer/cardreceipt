@@ -72,6 +72,9 @@ def check_page(browser, url, screenshots):
     assert page.url.endswith("#editor-b")
     field("#waive-b").check()
     check_totals("$270.00", "$466.00")
+    field("#additional-b").fill("75")
+    check_totals("$270.00", "$391.00")
+    field("#additional-b").fill("0")
     field("#threshold-b").fill("4500.01")
     assert "Bonus missed" in field("#paper-b .reason").inner_text()
     check_totals("$270.00", "$316.00")
@@ -134,6 +137,75 @@ def check_page(browser, url, screenshots):
     page.close()
 
 
+def check_months(browser, root, screenshots):
+    """The public monthly page works independently of the annual calculator."""
+    page = browser.new_page(viewport={"width": 1280, "height": 910})
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.route("**/assets/tool-metrics.js", lambda route: route.fulfill(body="", content_type="text/javascript"))
+    page.goto(root + "monthly-cap/")
+    page.set_default_timeout(20000)
+    find = page.locator
+    find("#cap-print").wait_for()
+    outgoing = []
+    page.on("request", lambda request: outgoing.append(request.url))
+    assert "Cash ahead by $29.00" == find("#cap-result").inner_text()
+    assert "$80.00 more" in find("#even").inner_text()
+    assert "$421.00" in find("#point-net").inner_text()
+    assert "$450.00" in find("#cash-net").inner_text()
+    assert "$500.00 over" in find("#month-summary").inner_text()
+    page.screenshot(path=screenshots / "monthly.png")
+    find(".month-mark").nth(8).click()
+    assert "Sep" in find("#month-summary").inner_text()
+    find("#month-edit").click()
+    assert page.evaluate("document.activeElement.getAttribute('aria-label')") == "Sep Groceries"
+    find('[data-months="12"]').click()
+    assert find("#cap-result").inner_text() == "Points ahead by $51.00"
+    find('[name="extra"]').fill("52")
+    assert find("#cap-result").inner_text() == "Cash ahead by $1.00"
+    find('[data-months="4"]').click()
+    assert find('[name="extra"]').input_value() == "52"
+    assert find("#cap-result").inner_text() == "Cash ahead by $81.00"
+    find("#cap-reset").click()
+    assert find("#cap-result").inner_text() == "Cash ahead by $29.00"
+    pdf = page.pdf(format="Letter")
+    assert len(re.findall(rb"/Type\s*/Page\b", pdf)) == 1
+    find('[data-months="6"]').click()
+    assert "cash ahead by $69.00" in find("#cap-both").inner_text()
+    find('[name="assume"]').select_option("no")
+    assert find("#cap-result").inner_text() == "Cash ahead by $69.00"
+    find('[data-months="0"]').click()
+    assert "$0.00 spent" in find("#cap-detail").inner_text()
+    assert "%" not in find("#point-net").inner_text()
+    find("#undo").click()
+    assert "48,000 points" in find("#cap-detail").inner_text()
+    find('#cap-rows input').first.fill("-1")
+    assert find('#cap-print').is_disabled()
+    assert find('#plot').is_hidden()
+    assert find('#point-net').inner_text() == ""
+    find('#cap-error button').click()
+    assert page.evaluate("document.activeElement.getAttribute('aria-label')") == "Jan Groceries"
+    find('[data-months="2"]').click()
+    assert "$250.00 over" in find("#month-summary").inner_text()
+    assert "Excluded $300.00" in find("#cap-spending").inner_text()
+    for width in (960, 810, 691, 390, 320):
+        page.set_viewport_size({"width": width, "height": 844})
+        assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+        if width == 390:
+            page.evaluate("window.scrollTo(0, 0)")
+            page.screenshot(path=screenshots / "monthly-mobile.png")
+    find('[aria-label="Jan Dining"]').fill("600")
+    find("#copy-jan").click()
+    assert find('[aria-label="Dec Dining"]').input_value() == "600"
+    assert "$1,200.00 over cap" in find("#cap-spending").inner_text()
+    find("#undo").click()
+    assert find('[aria-label="Dec Dining"]').input_value() == "750"
+    assert not outgoing, outgoing
+    assert not errors, errors
+    assert not page.evaluate("localStorage.length || sessionStorage.length")
+    page.close()
+
+
 def main():
     screenshots = ROOT / "browser-checks"
     screenshots.mkdir(exist_ok=True)
@@ -145,6 +217,7 @@ def main():
             with sync_playwright() as p:
                 browser = p.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"))
                 check_page(browser, f"http://127.0.0.1:{server.server_port}/cardreceipt/", screenshots)
+                check_months(browser, f"http://127.0.0.1:{server.server_port}/cardreceipt/", screenshots)
                 browser.close()
             print("Passed desktop, phone, print, examples, validation and local-only calculations")
         finally:

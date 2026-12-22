@@ -72,7 +72,8 @@ def is_coolcode(tool):
             and tool["source"].rstrip("/") == f"https://github.com/jsdyer/{slug}")
 
 
-def render_page(page, tool, asset_prefix):
+def render_page(page, tool, asset_prefix, monthly_panel):
+    page = page.replace("{{MONTHLY_PANEL}}", monthly_panel)
     page = page.replace("{{ASSET_PREFIX}}", asset_prefix)
     for token, key in {"TITLE": "title", "DESCRIPTION": "description", "TOOL_ID": "id", "SOURCE_URL": "source"}.items():
         placeholder = "{{" + token + "}}"
@@ -109,13 +110,16 @@ def build(root=ROOT):
         shutil.copytree(web, stage)
         index = stage / "index.html"
         page = index.read_text(encoding="utf-8")
+        fragment = stage / "monthly.inc"
+        panel = fragment.read_text(encoding="utf-8")
+        fragment.unlink()
         common = read_common_pages(root)
         links = ' · '.join(f'<a href="./{entry["slug"]}/">{escape(entry["title"])}</a>' for entry in common)
         marker = "<!-- common-use-links -->"
         if common and marker not in page:
             raise ValueError("Add the common-use-links marker to the main page")
         page = page.replace(marker, f'<nav aria-label="Common uses">{links}</nav>' if common else "")
-        index.write_text(render_page(page, tool, "./"), encoding="utf-8")
+        index.write_text(render_page(page, tool, "./", panel), encoding="utf-8")
         for entry in common:
             directory = stage / entry["slug"]
             if directory.exists():
@@ -126,7 +130,7 @@ def build(root=ROOT):
                 raise ValueError("Common-use HTML must not be a symlink")
             preset = dict(tool, title=entry["title"], description=entry["description"],
                           url=f'{tool["url"]}{entry["slug"]}/')
-            body = render_page(definition.read_text(encoding="utf-8"), preset, "../")
+            body = render_page(definition.read_text(encoding="utf-8"), preset, "../", panel)
             (directory / "index.html").write_text(body, encoding="utf-8")
         if is_coolcode(tool):
             finish_navigation(stage)

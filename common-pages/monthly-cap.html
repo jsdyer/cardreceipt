@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="{{DESCRIPTION}}">
+  <meta name="theme-color" content="#ffd95d">
+  <title>{{TITLE}} · Card Receipt · CoolCode</title>
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../season.css">
+  <script type="module" src="../season.mjs"></script>
+  {{VISIT_COUNTER}}
+</head>
+<body data-tool-id="{{TOOL_ID}}" class="seasonal">
+  <a class="skip" href="#monthly-cap">Skip to calculator</a>
+  <header class="wrap top"><a href="../">← Card Receipt</a><a href="https://coolcode.ca/">CoolCode.ca</a></header>
+  <main class="wrap">
+    <div class="hero">
+      <div>
+        <div class="mast">
+          <div>
+            <p class="eyebrow stamp">Card Receipt · CAD</p>
+            <h1>Monthly reward caps</h1>
+          </div>
+          <div class="plastic" aria-hidden="true"></div>
+        </div>
+        <p class="intro">Can the same $12,000 earn 8,000 fewer points? Try four busy months, then spread the purchases across the year.</p>
+        {{COMMITMENTS}}
+      </div>
+    </div>
+    <noscript><p>Enable JavaScript to compare your own months. The worked example below also explains the calculation.</p></noscript>
+    {{MONTHLY_PANEL}}
+    <section class="notes">
+      <h2>Why the same purchases change the winner</h2>
+      <div class="explain">
+        <div><h3>Four busy months</h3>
+          <p>Spend $3,000 each month for four months. Each time, $2,500 earns five points per dollar and the last $500 earns one. That totals 52,000 points. At 1¢ each, less a $99 fee, you keep <strong>$421</strong>.</p></div>
+        <div><h3>Twelve quieter months</h3>
+          <p>Spend $1,000 per month and the whole $12,000 earns five points per dollar. You get 60,000 points worth $600. Subtract the same fee and you keep <strong>$501</strong>.</p></div>
+        <div><h3>The flat-rate card</h3>
+          <p>With 3.75% cash back and no annual fee, the fictional alternative earns <strong>$450</strong> either way. It leads by $29 in the first example and falls behind by $51 in the second.</p></div>
+      </div>
+      <p>For annual category limits, interest and welcome offers, use <a href="../">Card Receipt’s two-card comparison</a>. Check the <a href="/returnledger/">price adjustment window</a> for a recent purchase or <a href="/dutycheck/">review import charges</a>.</p>
+      <p><a href="{{SOURCE_URL}}">Calculation notes and source code</a></p>
+    </section>
+  </main>
+  <footer class="wrap top">By Jeffrey Dyer · <a href="https://coolcode.ca/">CoolCode.ca</a> {{ISSUE_LINK}}</footer>
+</body>
+</html>

@@ -39,14 +39,15 @@ export function calculate(spending, card, groups = categories) {
   const rewards = rows.reduce((sum, row) => sum + row.reward, 0);
   const interest = round(BigInt(cents(spending.balance)) * scaled(parse(card.apr, 'apr'), 'apr') *
     BigInt(parse(spending.months, 'months')), 1200n * scaled(1, 'apr'));
-  const fee = cents(card.fee);
+  const primary = cents(card.fee), additional = cents(card.additional ?? 0);
+  const fee = primary + additional;
   const qualifying = (annual / 12) * parse(card.window, 'months');
   const threshold = cents(card.threshold);
   const offered = cents(card.bonus);
   const bonus = qualifying >= threshold ? offered : 0;
   const ongoing = rewards - fee - interest;
-  const first = ongoing + bonus + (card.waive ? fee : 0);
-  return { rows, annual, rewards, interest, fee, qualifying, threshold, offered, bonus, first, ongoing };
+  const first = ongoing + bonus + (card.waive ? primary : 0);
+  return { rows, annual, rewards, interest, fee, primary, additional, qualifying, threshold, offered, bonus, first, ongoing };
 }
 
 export function comparison(a, b) {

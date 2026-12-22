@@ -1,0 +1,168 @@
+.seasonal .plastic {background-image:url("./calendar.svg")}
+.seasonal .hero h1 {font-size:clamp(2.2rem,4.75vw,4.1rem)}
+.seasonal .hero {min-height:min(16vw,193px)}
+.seasonal .hero>div {max-width:64%}
+.seasonal .solo-link,.seasonal .separate {display:none}
+.dedicated {margin-top:1rem}
+#monthly-cap {scroll-margin:1rem; margin-block:2.2rem 1rem; overflow-wrap:anywhere}
+body:not(.seasonal) #monthly-cap {border-top:3px solid var(--ink);padding-top:1.3rem}
+.seasonal #monthly-cap {margin-top:1.2rem}
+.cap-heading,.plot-head,#cap-picks,.cap-tools,.month-data,.row-actions,.uncertainty,.legend {
+  display:flex;align-items:center;flex-wrap:wrap;gap:.65rem;
+}
+.cap-heading,.plot-head,.month-data {justify-content:space-between}
+.cap-heading {margin-bottom:.45rem}
+#month-title {font-size:clamp(1.36rem,2.6vw,1.9rem)}
+#monthly-cap a {font-weight:700;font-size:.92rem}
+#monthly-cap button,#monthly-cap select {background:var(--ink);color:white;border-color:var(--ink);min-height:44px}
+#monthly-cap button:hover,#monthly-cap button[aria-pressed=true] {color:var(--ink);background:var(--gold)}
+#monthly-cap :focus-visible {outline:3px solid #124cab;outline-offset:3px}
+#cap-picks {margin:.85rem 0 1.15rem;gap:.55rem}
+#cap-picks button {padding:.55rem 1rem;border:1.5px solid var(--ink);border-radius:3rem;background:var(--paper);color:var(--ink)}
+#cap-picks button:hover {background:var(--mint)}
+#cap-picks button[aria-pressed=true] {box-shadow:0 3px 0 var(--ink)}
+#cap-picks .eyebrow {margin-right:.45rem}
+.cap-board {display:grid;gap:1.2rem;grid-template-columns:minmax(0,1.52fr) minmax(0,1fr)}
+.cap-plot {background:var(--panel);color:var(--paper);border-radius:.95rem;padding:1.45rem;display:flex;flex-direction:column}
+.plot-head h3 {font-size:1.2rem}
+#limit {font:700 .94rem var(--mono);color:var(--gold)}
+.legend {font-size:.86rem;color:#e0effe;margin-top:.75rem;gap:.3rem .85rem}
+.legend span {display:flex;align-items:center;gap:.42rem}
+.legend span:before {content:"";border-radius:2px;width:.87rem;height:.85rem}
+.legend span:first-child:before,.bonus-bar {background:var(--mint)}
+.legend span:last-child:before,.over-bar {background:repeating-linear-gradient(135deg,#ff926c 0 5px,#8d301e 5px 7px)}
+#plot {position:relative;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));flex:1;min-height:155px;gap:.42rem;margin:1.35rem 0 .8rem}
+#plot:before {position:absolute;content:"";pointer-events:none;inset:0 0 1.9rem;border-bottom:1px solid #9fb2c7}
+#plot:after {position:absolute;content:"";pointer-events:none;left:0;right:0;bottom:calc(1.9rem + (100% - 1.9rem) * var(--threshold));border-top:2px dashed var(--gold)}
+#plot .month-mark {display:grid;grid-template-rows:minmax(0,1fr) 1.9rem;align-items:stretch;background:none;min-width:0;border:0;padding:0;border-radius:0;color:white}
+#plot .month-mark:hover,#plot .month-mark[aria-pressed=true] {background:none;color:var(--paper)}
+#plot .month-mark .bar {display:flex;flex-direction:column;justify-content:end;background:#2b4061;border-radius:.24rem .24rem 0 0;overflow:hidden}
+#plot .month-mark:hover .bar,#plot .month-mark[aria-pressed=true] .bar {box-shadow:0 0 0 2px white}
+.tick {display:grid;place-items:center;margin-top:.4rem;font:.82rem var(--mono);border-radius:.25rem}
+#plot [aria-pressed=true] .tick {background:var(--gold);color:var(--ink);font-weight:bold}
+#monthly-cap .cap-plot :focus-visible {outline-color:white}
+.month-data {border-top:1px solid #5b7091;padding-top:.85rem;font-size:.91rem}
+#month-edit {color:var(--mint)}
+.cap-ticket {padding:1.3rem 1.45rem;position:relative;background:var(--paper);border-top:.45rem solid #ff926c;border-radius:.48rem .48rem 0 0;box-shadow:0 2px 8px #17203e1e}
+.cap-ticket h3 {font-size:clamp(1.45rem,2.3vw,1.92rem);margin:.35rem 0 .42rem;letter-spacing:-.045em}
+.cap-ticket p:not(.eyebrow) {font-size:.94rem}
+.cap-ticket .ticket-lines {font-family:var(--mono);gap:.34rem;padding:.72rem 0;margin:.8rem 0}
+#even {font-weight:700}
+.cap-ticket #cap-spending {margin-top:.65rem;color:var(--muted);font-size:.88rem}
+.cap-tools {margin:1.45rem 0 1rem;gap:.75rem 1.3rem}
+#cap-print {margin-left:auto}
+.uncertainty {background:#d7eee6;border:1px solid #abcac1;border-radius:.72rem;padding:.85rem 1.12rem;gap:.8rem 1.3rem}
+.uncertainty label {display:flex;align-items:center;gap:.65rem;font-weight:bold;flex-wrap:wrap}
+.uncertainty p {flex:1 0 min(100%,290px);font-size:.94rem}
+.cap-table-wrap,#cap-settings,.cap-notes {margin-top:1.5rem;scroll-margin-block:3rem}
+.cap-table-wrap p,#cap-settings p,.cap-notes p {max-width:89ch;font-size:.95rem;margin:.6rem 0;color:var(--muted)}
+.row-actions {margin-top:.85rem}
+#monthly-cap .row-actions button {padding:.5rem .75rem;font-size:.89rem}
+#monthly-cap button#undo {background:var(--paper);color:var(--ink)}
+.sheet {margin:.9rem 0;background:var(--paper);padding:.75rem;border-radius:.7rem;border:1px solid var(--line)}
+#monthly-cap fieldset {margin:0;min-width:0}
+.sheet-head,.month-row {display:grid;align-items:center;grid-template-columns:4.3rem repeat(5,minmax(0,1fr)) minmax(6.5rem,1fr);border:0;gap:.5rem;padding:.26rem .45rem}
+.sheet-head {font-size:.85rem;font-weight:750}
+.month-row:nth-child(odd) {background:#eeede7}
+.month-row.chosen {background:#fcebb1}
+.month-cell {font-size:0;min-width:0}
+.sheet .over {text-align:right;color:var(--muted)}
+.sheet .over.hit {font-weight:bold;color:#873414}
+.month-name {font-family:var(--mono);font-weight:bold}
+#monthly-cap input {display:block;font:1rem var(--mono);padding:.68rem .45rem;width:100%;min-width:0;border-radius:.35rem;background:white;color:var(--ink);border:1px solid #6b778a;text-align:right}
+#monthly-cap input[aria-invalid] {background:#ffe7dc;border:2px solid #981812}
+#monthly-cap #cap-settings {padding:1.1rem 1.45rem 1.45rem;margin-top:1.6rem;border-radius:.75rem;border:1px solid #b0b4b3;background:var(--paper)}
+#cap-settings legend {background:var(--ink);padding:.45rem 1rem;color:var(--gold);font-weight:800;border-radius:.4rem}
+.cap-terms {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem 2rem;margin:1rem 0}
+.cap-terms h3 {margin-bottom:.85rem}
+.cap-terms label {display:grid;grid-template-columns:1fr minmax(7.2rem,36%);gap:.5rem;align-items:center;margin:.38rem 0}
+#cap-error {background:#ffe7dc;padding:.9rem;border-radius:.45rem;border-left:.3rem solid #981812;margin:1rem 0}
+.cap-notes p {max-width:98ch}
+#cap-result {scroll-margin-top:7rem}
+#cap-rows input {scroll-margin:4rem}
+@media screen and (max-width:970px) {
+  .cap-board {grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+  #plot {gap:.28rem}
+  .cap-plot,.cap-ticket {padding:1rem}
+  #plot .tick {font-size:.75rem}
+}
+@media screen and (max-width:810px) {
+  .cap-board {grid-template-columns:minmax(0,1fr)}
+  .cap-terms {grid-template-columns:minmax(0,1fr)}
+  #cap-picks .eyebrow {display:none}
+  .cap-ticket .ticket-lines {margin:.5rem 0;padding:.56rem 0}
+  .cap-ticket #cap-spending {margin-top:.4rem}
+  .cap-ticket:after {display:none}
+  .cap-board {gap:.85rem}
+  .sheet {padding:.3rem}
+  .sheet-head,.month-row {gap:.24rem;grid-template-columns:3em repeat(5,minmax(0,1fr)) minmax(6.4rem,1fr)}
+}
+@media screen and (max-width:690px) {
+  .seasonal .hero>div {max-width:100%}
+  .seasonal .mast h1 {font-size:clamp(1.6rem,6vw,2.8rem)}
+  .seasonal .stamp::before {display:none}
+  .seasonal .plastic {width:41%}
+  .seasonal #monthly-cap {margin-top:.85rem}
+  .seasonal #month-title {font-size:1.19rem}
+  #cap-picks {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.46rem;margin:.65rem 0 .9rem}
+  #cap-picks button {padding:.24rem .35rem;font-size:.85rem}
+  #plot {gap:.27rem;min-height:118px;margin:.9rem 0 .5rem}
+  .month-data {font-size:.87rem;gap:.25rem;padding-top:.55rem}
+  .legend {font-size:.8rem;margin-top:.42rem}
+  .plot-head {gap:.24rem}
+  .plot-head h3 {font-size:1rem}
+  #limit {font-size:.8rem}
+  .cap-plot {padding:.8rem}
+  .cap-ticket p:not(.eyebrow) {font-size:.87rem}
+  #cap-print {margin-left:0}
+  .cap-tools {margin:.85rem 0;gap:.6rem}
+  .cap-tools a {flex-grow:1}
+  .sheet {padding:0;background:transparent;border:none}
+  .sheet-head {display:none}
+  .month-row,.month-row:nth-child(odd) {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.35rem .45rem;padding:.7rem .5rem;border-radius:.6rem;border:1px solid var(--line);background:var(--paper)}
+  #monthly-cap .month-row+.month-row {margin-top:.6rem}
+  .month-row.chosen {border-color:#977500;box-shadow:inset .24rem 0 var(--gold)}
+  .month-cell,.sheet .over {font-size:.8rem}
+  .sheet .over::before {content:"Over cap";display:block}
+  .month-name {grid-column:1/-1}
+  #monthly-cap #cap-settings {padding:.9rem}
+  .cap-terms label {font-size:.86rem}
+  .cap-tools a,#monthly-cap a {font-size:.86rem}
+  .uncertainty {padding:.75rem}
+}
+@media screen and (max-width:440px) {
+  #plot {gap:.19rem}
+  #plot .tick {font-size:.67rem}
+  .cap-terms label {grid-template-columns:1fr 6.4rem}
+  .ticket-lines div {font-size:.86rem}
+}
+@media screen and (max-width:365px) {
+  .cap-plot {padding:.68rem}
+  #plot .tick {font-size:.57rem}
+  #cap-picks button {font-size:.77rem}
+  #monthly-cap input {padding-inline:.16rem}
+}
+@media print {
+  .dedicated,body:not(.print-months):not(.seasonal) #monthly-cap,.print-months #calculator,
+  #monthly-cap .solo-link,.cap-tools,.cap-plot,.cap-notes,#cap-picks,.row-actions,#cap-settings,.cap-table-wrap a,
+  .cap-table-wrap p,.uncertainty label,.separate,#monthly-cap .cap-heading,.seasonal .hero {display:none!important}
+  .cap-board {display:block}
+  .seasonal #monthly-cap:before {content:"Card Receipt · Monthly reward caps";font-size:15pt;font-weight:bold}
+  #monthly-cap,.seasonal #monthly-cap,body:not(.seasonal) #monthly-cap,.cap-table-wrap,.sheet {margin:.44rem 0;padding:0;border:0}
+  .cap-ticket {background:white;box-shadow:none;border:0;padding:.45rem 0}
+  .cap-ticket h3 {font-size:1.32rem;margin:.2rem 0}
+  .cap-ticket:after {display:none}
+  .cap-ticket .ticket-lines {margin:.38rem 0;padding:.38rem 0;gap:.1rem}
+  .uncertainty {background:white;padding:.42rem 0;border:0;border-block:1px dashed #999}
+  .month-row,.sheet-head {display:grid;grid-template-columns:3rem repeat(6,minmax(0,1fr));gap:.35rem;margin:0;background:white;padding:.2rem 0;border-bottom:1px solid #ccc}
+  .sheet-head {font-size:.78rem}
+  .sheet-head span,.sheet .over {text-align:right}
+  .sheet-head span:first-child {text-align:left}
+  #monthly-cap input {border:0;padding:0;font-size:.88rem;font-family:system-ui,sans-serif}
+  #print-assumptions {margin-top:.85rem;font-size:.94rem}
+}
+.cap-table-wrap .line a {white-space:nowrap}
+@media screen and (max-width:365px) {
+  .seasonal [data-coolcode-commitments] {font-size:.94rem}
+  .cap-table-wrap .line {flex-wrap:wrap}
+}

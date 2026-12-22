@@ -132,6 +132,23 @@ class BuildTests(unittest.TestCase):
         self.assertIn("use-credit-responsibly.html", page)
         self.assertIn("Simple interest", page)
 
+    def test_monthly_page_shares_panel_and_has_separate_search_metadata(self):
+        shutil.copytree(ROOT / "common-pages", self.root / "common-pages")
+        build(self.root)
+        site = self.root / "dist"
+        page = (site / "monthly-cap/index.html").read_text()
+        self.assertIn('rel="canonical" href="https://coolcode.ca/cardreceipt/monthly-cap/"', page)
+        self.assertIn('data-tool-id="cardreceipt"', page)
+        self.assertIn('src="../season.mjs"', page)
+        self.assertIn("52,000 points", page)
+        self.assertIn("americanexpress.com", page)
+        self.assertFalse((site / "monthly.inc").exists())
+        for html in (page, (site / "index.html").read_text()):
+            self.assertNotIn("{{", html)
+            self.assertEqual(html.count('id="cap-rows"'), 1)
+            self.assertEqual(html.count('data-coolcode-commitments'), 1)
+            self.assertIn('id="cap-print"', html)
+
     def test_url_matches_tool_id(self):
         self.edit(url="/different/")
         with self.assertRaises(ValueError): metadata(self.root)

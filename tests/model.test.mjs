@@ -117,3 +117,12 @@ test('only the first fee is waived and interest repeats even without purchases',
   assert.equal(ten.bonus, 0);
   assert.equal(ten.net, -ten.fee - ten.interest);
 });
+
+test('additional cards stay chargeable during a primary waiver and repeat each year', () => {
+  const s = calculate(example, { ...b, waive: true, additional: 25.25 });
+  assert.equal(s.fee, 12425);
+  assert.equal(s.first, 44075);
+  assert.equal(s.ongoing, 19175);
+  assert.equal(cumulative(s, 3).fee, 27375);
+  assert.throws(() => calculate(example, { ...b, additional: '' }));
+});

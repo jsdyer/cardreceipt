@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 202" fill="none" stroke="#14203c" stroke-linejoin="round" stroke-width="3.5">
+ <defs>
+  <pattern id="dot" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.75" fill="#14203c" stroke="none"/></pattern>
+  <pattern id="cash" width="7" height="7" patternUnits="userSpaceOnUse"><path stroke-width="3" stroke="#c5633a" d="M-1 1L1-1M0 7L7 0M6 8L8 6"/></pattern>
+  <path id="star" fill="#fffef8" d="M0-16Q1-1 13 0Q1 1 0 16Q-1 1-13 0Q-1-1 0-16Z"/>
+  <path id="grid" d="M14 54H174M14 82H174M14 110H174M14 138H174M14 54V138M54 54V138M94 54V138M134 54V138M174 54V138" stroke-width="2"/>
+  <path id="tab" d="M0 15V1Q0-15 13-15T26 1" stroke-linecap="round"/>
+ </defs>
+ <path fill="url(#dot)" opacity=".22" stroke="none" d="M32 153Q-9 84 118 39T388 52Q441 92 393 152T32 153"/>
+ <ellipse cx="226" cy="181" rx="156" ry="13" stroke="none" fill="#a35e1a" opacity=".24"/>
+ <g transform="translate(84 39) rotate(-7)">
+  <rect y="8" width="188" height="152" fill="#14203c" rx="10"/>
+  <rect width="188" height="152" fill="#fffef8" rx="10"/>
+  <path d="M0 39V10Q0 0 10 0H178Q188 0 188 10V39Z" fill="#ff9369"/>
+  <use href="#tab" x="24"/><use href="#tab" x="147"/>
+  <path d="M62 21H126" stroke-width="7" stroke-linecap="round"/>
+  <path fill="#62dfc6" d="M14 54H174V82H14Z" stroke="none"/>
+  <use href="#grid"/>
+  <path d="M25 67L31 73L42 62M65 67L71 73L82 62M105 67L111 73L122 62M145 67L151 73L162 62" stroke-linecap="round"/>
+ </g>
+ <g transform="translate(236 66) rotate(12)">
+  <rect width="163" height="101" y="5" rx="12" fill="#14203c"/>
+  <rect width="163" height="101" rx="12" fill="#59e5c9"/>
+  <path d="M80 2H115L69 99H34Z" fill="url(#dot)" opacity=".38" stroke="none"/>
+  <rect width="28" height="21" x="14" y="26" rx="5" fill="#ffd95d"/>
+  <path d="M15 36H23M33 36H42M23 26V47M33 26V47" stroke-width="1.7"/>
+  <path d="M15 80H34M45 80H64M75 80H94M105 80H124" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="122" cy="38" r="20" fill="#ff9369"/><circle cx="122" cy="38" r="17" stroke="none" fill="url(#cash)"/>
+ </g>
+ <use href="#star" x="55" y="127"/><use href="#star" x="350" y="44"/><use href="#star" transform="translate(374 31) scale(.6)"/>
+ <path d="M44 54L54 67M32 74L46 78M400 144L415 141M397 157L409 164" stroke-linecap="round"/>
+</svg>

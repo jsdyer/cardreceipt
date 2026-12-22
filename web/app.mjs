@@ -77,13 +77,14 @@ function setupCard(id) {
   const add = (key, label, options = {}) =>
     amount(editor, key + '-' + id, label, card[key], { card: id, ...options });
   add('fee', 'Annual fee');
+  add('additional', 'Extra cards per year');
   const waive = el('input');
   waive.id = 'waive-' + id;
   waive.type = 'checkbox';
   waive.defaultChecked = card.waive;
   waive.setAttribute('aria-label', cardName(id) + ' first year free of annual fee');
   const waiver = el('label', 'waiver');
-  waiver.append(waive, 'Waive the first year’s fee');
+  waiver.append(waive, 'Waive the first primary fee');
   editor.append(waiver);
   add('apr', 'Purchase APR (%)', { prefix: '', unit: 'apr' });
   const point = add('pointValue', 'Cents per point (¢)', { prefix: '', unit: 'pointValue' });
@@ -155,7 +156,7 @@ function readCard(id, values) {
   return {
     kind: byId('kind-' + id).value, base: read('base'), pointValue: read('pointValue'),
     rates: byCategory('rate'), caps: byCategory('cap'),
-    fee: read('fee'), waive: byId('waive-' + id).checked, apr: read('apr'),
+    fee: read('fee'), additional: read('additional'), waive: byId('waive-' + id).checked, apr: read('apr'),
     bonus: read('bonus'), threshold: read('threshold'), window: read('window')
   };
 }
@@ -174,8 +175,8 @@ function renderAudit(id, card, result, values) {
     audit.append(line, el('div', 'small', explanation));
   }
   const note = 'Purchase APR ' + card.apr + '% on ' + money(values.balance * 100) +
-    ' for ' + values.months + ' mo. Annual fee ' + money(result.fee) +
-    (card.waive ? ' waived in year one.' : '.');
+    ' for ' + values.months + ' mo. Primary fee ' + money(result.primary) +
+    (card.waive ? ' waived in year one.' : '.') + ' Extra cards per year ' + money(result.additional) + '.';
   audit.append(el('p', 'small', note));
   if (result.offered) {
     audit.append(el('p', 'small', 'Welcome bonus ' + money(result.offered) + ' if spending reaches ' +
@@ -191,7 +192,7 @@ function renderPaper(id, card, result) {
   const view = multi ? cumulative(result, years) : {
     rewards: result.rewards,
     bonus: first ? result.bonus : 0,
-    fee: first && card.waive ? 0 : result.fee,
+    fee: first && card.waive ? result.additional : result.fee,
     interest: result.interest,
     net: result[period],
     purchases: result.annual
@@ -205,7 +206,7 @@ function renderPaper(id, card, result) {
   set('interest', money(-view.interest || 0));
   set('net', money(view.net));
   set('yield', view.purchases ? (100 * view.net / view.purchases).toFixed(2) + '% of spending' : 'No purchases');
-  paper.querySelector('.fee-label').textContent = multi && years > 1 ? 'Total fees' : 'Annual fee';
+  paper.querySelector('.fee-label').textContent = multi && years > 1 ? 'Total fees' : 'Annual fees';
   let reason = 'Base ' + card.base + (card.kind === 'cash' ? '% cash back.' : ' pts/$ at ' + card.pointValue + '¢ per point.');
   if (first && result.offered) {
     reason = (result.bonus ? 'Bonus earned. ' : 'Bonus missed. ') + money(result.qualifying) +
@@ -213,7 +214,7 @@ function renderPaper(id, card, result) {
   } else if (!first && (result.offered || card.waive)) {
     reason = 'First-year offers have ended.';
   }
-  if (first && card.waive) reason += ' First fee waived.';
+  if (first && card.waive) reason += ' First primary fee waived.';
   if (result.interest) reason += ' APR ' + card.apr + '%.';
   set('reason', reason);
   byId('preview-' + id).textContent = 'First year ' + money(result.first) + ' · Ongoing ' + money(result.ongoing);
@@ -315,49 +316,3 @@ form.addEventListener('input', update);
 form.addEventListener('submit', event => event.preventDefault());
 update();
 form.hidden = byId('actions').hidden = false;
-
-import {yearByMonth} from './monthly.mjs';
-{
-  const panel=byId('monthly-test'),rows=byId('cap-rows'),answer=byId('cap-result');
-  const cash=n=>new Intl.NumberFormat('en-CA',{style:'currency',currency:'CAD'}).format(n/100);
-  const labels=['Shared category','Uncertain','Base only'];
-  const grid='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ').map((month,i)=>{
-    const tr=document.createElement('tr'),h=document.createElement('th');
-    h.scope='row';h.textContent=month;tr.append(h);
-    const inputs=labels.map((label,col)=>{
-      const cell=document.createElement('td'),input=document.createElement('input');
-      input.setAttribute('aria-label',month+' '+label);input.inputMode='decimal';input.maxLength=10;
-      input.value=col||i>=4?'0':'3000';cell.append(input);tr.append(cell);return input;
-    });
-    const extra=tr.insertCell();rows.append(tr);return {inputs,extra};
-  });
-  function renderMonthly(){
-    const data=grid.map(r=>r.inputs.map(n=>n.value)),terms=Object.fromEntries(new FormData(panel));
-    try{
-      const yes=yearByMonth(data,terms,true),no=yearByMonth(data,terms,false);
-      const picked=terms.assume==='yes'?yes:no;
-      grid.forEach((r,i)=>{
-        const over=picked.rows[i].overflow;
-        r.extra.textContent=over?cash(over):'—';r.extra.classList.toggle('hit',over>0);
-      });
-      const verdict=x=>x.delta===0?'Tie':(x.delta>0?'Points':'Cash')+' ahead by '+cash(Math.abs(x.delta));
-      answer.textContent=verdict(picked);
-      byId('cap-detail').textContent=picked.points.toLocaleString('en-CA',{maximumFractionDigits:2})+' points · '+cash(picked.net)+' after fees vs '+cash(picked.alternative)+' cash back after fees.';
-      byId('cap-spending').textContent=cash(picked.total)+' spent · '+cash(picked.boosted)+' at the bonus rate · '+cash(picked.normal)+' at base, including '+cash(picked.overflow)+' over the monthly cap.';
-      byId('cap-both').textContent='If uncertain purchases qualify, '+verdict(yes).toLowerCase()+'. If they earn base only, '+verdict(no).toLowerCase()+'.';
-    }catch{
-      answer.textContent='Check the amounts';
-      byId('cap-detail').textContent='Fill each cell, using 0 for none. Use non-negative amounts up to $1,000,000 with at most two decimals. Rates and point value can have up to four decimals and a maximum of 100.';
-      byId('cap-spending').textContent=byId('cap-both').textContent='';
-      grid.forEach(r=>{r.extra.textContent='';r.extra.classList.remove('hit');});
-    }
-  }
-  for(const btn of panel.querySelectorAll('[data-months]'))btn.onclick=()=>{
-    const months=Number(btn.dataset.months);
-    panel.reset();
-    grid.forEach((row,i)=>row.inputs.forEach((n,j)=>{n.value=String(j||i>=months?0:12000/months);}));
-    if(months===6)grid[3].inputs[1].value='1100';
-    renderMonthly();
-  };
-  panel.onsubmit=e=>e.preventDefault();panel.addEventListener('input',renderMonthly);renderMonthly();
-}
