@@ -63,3 +63,7 @@ python3 -m http.server 8000 --directory dist
 Open the local preview at [localhost](http://localhost:8000/). Recheck both year modes, the category breakdown and print preview. The shared visit counter is available on the CoolCode host. Publish source changes to `main` for the checked GitHub Pages workflow, leaving `dist/` untracked. Verify the live comparison at desktop and phone sizes.
 
 Follow the [CoolCode release checklist](https://github.com/jsdyer/jsdyer.github.io/blob/main/docs/tool-lifecycle.md) for catalogue changes. Review `tool.json` and the marked guide excerpt, sync the manifest and guide with `python3 scripts/sync_guides.py --with-manifests --tool cardreceipt` in the hub, then regenerate its README, audit, operations registry, Worker and sitemap. Verify deployment and the live catalogue.
+
+## Monthly spending limits
+
+The independent [monthly comparison](https://coolcode.ca/cardreceipt/#monthly-cap) tests one shared bonus bucket against a flat cash-back card. Enter 12 months of qualifying, uncertain and base-only purchases. The bonus portion is the smaller of each month’s eligible amount and its spending limit. The rest earns base points. Both eligibility scenarios show the difference after fees, excluding interest and sign-up offers. The $12,000 example earns 60,000 points evenly spread or 52,000 over four months. Amounts stay in the tab. The main two-card calculator retains its existing annual assumptions.

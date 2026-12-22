@@ -229,3 +229,25 @@ footer.top a:last-child {margin-left:auto}
   summary {list-style:none}
   dl {gap:.25rem;margin:.45rem 0;padding:.45rem 0}
 }
+#monthly-cap{scroll-margin:1rem;margin:2.3rem 0;border-top:3px solid var(--ink);background:var(--paper);padding:clamp(.65rem,2.5vw,1.9rem)}
+#monthly-cap h2{font-size:clamp(1.45rem,3vw,2rem);line-height:1.12;margin:.7rem 0}
+#monthly-cap p{max-width:78ch}
+#monthly-cap button,#monthly-cap select{color:white}
+#monthly-cap button:hover{color:var(--ink);background:var(--gold)}
+.cap-picks{display:flex;flex-wrap:wrap;gap:.5rem;margin:1rem 0}
+.cap-terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:.7rem;padding:1rem;background:#ebf3f1;border-radius:.7rem}
+.cap-terms label{font-weight:650;font-size:.9rem;min-width:0}
+#monthly-cap input,#monthly-cap select{width:100%;display:block;font-size:1rem;padding:.48rem;min-width:0;margin-top:.2rem}
+#monthly-cap input{border:1px solid #80909c;border-radius:.3rem;text-align:right;font-family:var(--mono);background:white;color:var(--ink)}
+#monthly-cap input:focus-visible{outline:3px solid #1647ba}
+.cap-board{display:grid;gap:1.25rem;grid-template-columns:1.35fr 1fr;margin-top:1rem;align-items:start}
+#monthly-cap table{table-layout:fixed;width:100%;text-align:right;font-size:.84rem;border-collapse:collapse}
+#monthly-cap th:first-child{width:11%;text-align:left}
+#monthly-cap td,#monthly-cap th{padding:.2rem;border:0;overflow-wrap:anywhere}
+#monthly-cap td.hit{background:var(--gold);font-weight:700}
+.cap-ticket{padding:1.25rem;background:var(--ink);color:white;border-radius:.75rem;position:sticky;top:1rem;overflow-wrap:anywhere}
+.cap-ticket .eyebrow{color:var(--mint)}
+#cap-result{font-size:1.65rem;color:var(--gold);margin:.55rem 0;line-height:1.15}
+#cap-both{padding-top:.85rem;border-top:1px dashed #abc4d8}
+@media(max-width:800px){.cap-board{grid-template-columns:minmax(0,1fr)}.cap-ticket{position:static;grid-row:1}#monthly-cap td,#monthly-cap th{padding:.1rem;font-size:.74rem}#monthly-cap table input{padding:.5rem .12rem;font-family:system-ui,sans-serif}}
+@media print{#monthly-cap{display:none}}

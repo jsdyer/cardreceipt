@@ -28,7 +28,7 @@
         {{COMMITMENTS}}
       </div>
     </div>
-    <p class="help"><a href="#terms">Edit the fictional cards</a> or try the examples. Never enter personal details or card numbers.</p>
+    <p class="help"><a href="#terms">Edit the fictional cards</a> or <a href="#monthly-cap">test a monthly cap</a>. Never enter personal details or card numbers.</p>
     <noscript><p>Please enable JavaScript to calculate the receipts.</p></noscript>
     <form id="calculator" autocomplete="off" novalidate hidden>
       <div class="workspace">
@@ -108,6 +108,21 @@
         <div class="barcode" aria-hidden="true"></div>
       </article>
     </template>
+    <section id="monthly-cap" aria-labelledby="month-title">
+      <p class="eyebrow">Separate example · One year in CAD</p>
+      <h2 id="month-title">When does a monthly cap change the winner?</h2>
+      <p>Try $12,000 spread over 12 months, then over four. Both examples use the same fictional cards. The bonus limit resets each month. This test is independent of the annual comparison above.</p>
+      <form id="monthly-test" autocomplete="off">
+        <div class="cap-picks"><button type="button" data-months="12">$1,000 × 12</button><button type="button" data-months="4">$3,000 × 4</button><button type="button" data-months="6">Uncertain store</button><button type="button" data-months="0">Clear spending</button></div>
+        <div class="cap-terms"><label>Monthly cap ($)<input name="cap" inputmode="decimal" maxlength="10" value="2500"></label><label>Bonus points / $<input name="boost" inputmode="decimal" maxlength="10" value="5"></label><label>Base points / $<input name="floor" inputmode="decimal" maxlength="10" value="1"></label><label>Cents / point<input name="worth" inputmode="decimal" maxlength="10" value="1"></label><label>Points card fees ($)<input name="fee" inputmode="decimal" maxlength="10" value="99"></label><label>Cash back (%)<input name="flat" inputmode="decimal" maxlength="10" value="3.75"></label><label>Cash card fees ($)<input name="otherFee" inputmode="decimal" maxlength="10" value="0"></label><label>Uncertain purchases<select name="assume"><option value="yes">Qualify for bonus</option><option value="no">Earn base only</option></select></label></div>
+        <div class="cap-board">
+          <div><h3>Monthly spending</h3><p>Combine purchases sharing one cap. Put each amount in just one column. Over-cap spending earns the base rate.</p>
+          <table><thead><tr><th scope="col">Mo.</th><th scope="col">Shared cap</th><th scope="col">Unsure</th><th scope="col">Base only</th><th scope="col">Over cap</th></tr></thead><tbody id="cap-rows"></tbody></table></div>
+          <div class="cap-ticket" role="status"><p class="eyebrow">Year-end comparison</p><h3 id="cap-result"></h3><p id="cap-detail"></p><p id="cap-spending"></p><p id="cap-both"></p></div>
+        </div>
+      </form>
+      <p class="small">Enter total annual fees including extra cards. The comparison values points at your chosen rate and subtracts fees from both cards. It excludes interest, welcome offers and merchant-specific rounding. Confirm the categories and reset period with your issuer.</p>
+    </section>
     <section class="notes" aria-labelledby="guide">
       <h2 id="guide">Read the receipt</h2>
       <div class="explain">

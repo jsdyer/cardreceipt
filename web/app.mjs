@@ -315,3 +315,49 @@ form.addEventListener('input', update);
 form.addEventListener('submit', event => event.preventDefault());
 update();
 form.hidden = byId('actions').hidden = false;
+
+import {yearByMonth} from './monthly.mjs';
+{
+  const panel=byId('monthly-test'),rows=byId('cap-rows'),answer=byId('cap-result');
+  const cash=n=>new Intl.NumberFormat('en-CA',{style:'currency',currency:'CAD'}).format(n/100);
+  const labels=['Shared category','Uncertain','Base only'];
+  const grid='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ').map((month,i)=>{
+    const tr=document.createElement('tr'),h=document.createElement('th');
+    h.scope='row';h.textContent=month;tr.append(h);
+    const inputs=labels.map((label,col)=>{
+      const cell=document.createElement('td'),input=document.createElement('input');
+      input.setAttribute('aria-label',month+' '+label);input.inputMode='decimal';input.maxLength=10;
+      input.value=col||i>=4?'0':'3000';cell.append(input);tr.append(cell);return input;
+    });
+    const extra=tr.insertCell();rows.append(tr);return {inputs,extra};
+  });
+  function renderMonthly(){
+    const data=grid.map(r=>r.inputs.map(n=>n.value)),terms=Object.fromEntries(new FormData(panel));
+    try{
+      const yes=yearByMonth(data,terms,true),no=yearByMonth(data,terms,false);
+      const picked=terms.assume==='yes'?yes:no;
+      grid.forEach((r,i)=>{
+        const over=picked.rows[i].overflow;
+        r.extra.textContent=over?cash(over):'—';r.extra.classList.toggle('hit',over>0);
+      });
+      const verdict=x=>x.delta===0?'Tie':(x.delta>0?'Points':'Cash')+' ahead by '+cash(Math.abs(x.delta));
+      answer.textContent=verdict(picked);
+      byId('cap-detail').textContent=picked.points.toLocaleString('en-CA',{maximumFractionDigits:2})+' points · '+cash(picked.net)+' after fees vs '+cash(picked.alternative)+' cash back after fees.';
+      byId('cap-spending').textContent=cash(picked.total)+' spent · '+cash(picked.boosted)+' at the bonus rate · '+cash(picked.normal)+' at base, including '+cash(picked.overflow)+' over the monthly cap.';
+      byId('cap-both').textContent='If uncertain purchases qualify, '+verdict(yes).toLowerCase()+'. If they earn base only, '+verdict(no).toLowerCase()+'.';
+    }catch{
+      answer.textContent='Check the amounts';
+      byId('cap-detail').textContent='Fill each cell, using 0 for none. Use non-negative amounts up to $1,000,000 with at most two decimals. Rates and point value can have up to four decimals and a maximum of 100.';
+      byId('cap-spending').textContent=byId('cap-both').textContent='';
+      grid.forEach(r=>{r.extra.textContent='';r.extra.classList.remove('hit');});
+    }
+  }
+  for(const btn of panel.querySelectorAll('[data-months]'))btn.onclick=()=>{
+    const months=Number(btn.dataset.months);
+    panel.reset();
+    grid.forEach((row,i)=>row.inputs.forEach((n,j)=>{n.value=String(j||i>=months?0:12000/months);}));
+    if(months===6)grid[3].inputs[1].value='1100';
+    renderMonthly();
+  };
+  panel.onsubmit=e=>e.preventDefault();panel.addEventListener('input',renderMonthly);renderMonthly();
+}

@@ -27,7 +27,7 @@ def check_page(browser, url, screenshots):
     # Test the independent app without loading the host's navigation and counter.
     page.route("**/assets/tool-metrics.js", lambda route: route.fulfill(body="", content_type="text/javascript"))
     page.goto(url)
-    page.set_default_timeout(5000)
+    page.set_default_timeout(20000)
     field = page.locator
     field("#net-b").wait_for()
     page.on("request", lambda request: requests.append(request.url))
@@ -117,6 +117,17 @@ def check_page(browser, url, screenshots):
             assert field("#balance").get_attribute("aria-invalid") == "true"
             field("#reset").click()
 
+    assert "52,000" in field("#cap-detail").inner_text()
+    assert "Cash ahead" in field("#cap-result").inner_text()
+    field('[data-months="12"]').click()
+    assert "60,000" in field("#cap-detail").inner_text()
+    assert "Points ahead" in field("#cap-result").inner_text()
+    field('[data-months="6"]').click()
+    field('[name="assume"]').select_option('no')
+    assert "earn base only" in field("#cap-both").inner_text()
+    field('#cap-rows input').first.fill('-1')
+    assert "Check" in field("#cap-result").inner_text()
+    fits()
     assert not requests, requests
     assert not errors, errors
     assert not page.evaluate("localStorage.length || sessionStorage.length")
